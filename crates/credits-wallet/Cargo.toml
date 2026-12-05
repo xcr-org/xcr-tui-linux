@@ -1,0 +1,13 @@
+[package]
+name = "credits-wallet"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "Thin Linux binary for the Credits wallet text program."
+
+[lints]
+workspace = true
+
+[dependencies]
+xcr-tui = { path = "../../../xcr-tui" }
