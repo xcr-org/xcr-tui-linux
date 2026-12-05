@@ -49,7 +49,7 @@ Closing the node window leaves the node running. End it with:
 credits-node stop
 ```
 
-Rewards go to the wallet created with `credits-wallet`.
+The node pays its own wallet until you choose Pay this wallet in `credits-wallet`. Stop the node and start it again after that choice.
 
 ## Layout
 
