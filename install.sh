@@ -17,18 +17,20 @@ else
 fi
 
 mkdir -p "$prefix"
-cp "$wallet_src" "$prefix/xcr-tui-wallet"
-cp "$node_src" "$prefix/xcr-tui-node"
-chmod 755 "$prefix/xcr-tui-wallet" "$prefix/xcr-tui-node"
+cp "$wallet_src" "$prefix/.xcr-tui-wallet.tmp.$$"
+cp "$node_src" "$prefix/.xcr-tui-node.tmp.$$"
+chmod 755 "$prefix/.xcr-tui-wallet.tmp.$$" "$prefix/.xcr-tui-node.tmp.$$"
+mv -f "$prefix/.xcr-tui-wallet.tmp.$$" "$prefix/xcr-tui-wallet"
+mv -f "$prefix/.xcr-tui-node.tmp.$$" "$prefix/xcr-tui-node"
 rm -f "$prefix/credits-wallet" "$prefix/credits-node"
 
-home_bin="$HOME/.local/bin"
+norm_prefix="${prefix%/}"
 on_path=0
 old_ifs=$IFS
 IFS=:
 set -f
 for dir in ${PATH:-}; do
-    if [ "$dir" = "$home_bin" ]; then
+    if [ "${dir%/}" = "$norm_prefix" ]; then
         on_path=1
         break
     fi
@@ -37,14 +39,21 @@ set +f
 IFS=$old_ifs
 
 if [ "$on_path" -eq 0 ]; then
-    profile="$HOME/.profile"
-    if [ -f "$profile" ] && grep -F "# credits-tui-path" "$profile" >/dev/null 2>&1; then
-        :
-    elif [ -s "$profile" ]; then
-        printf '\n# credits-tui-path\nexport PATH="$HOME/.local/bin:$PATH"\n' >> "$profile"
-    else
-        printf '# credits-tui-path\nexport PATH="$HOME/.local/bin:$PATH"\n' >> "$profile"
-    fi
+    case "$norm_prefix" in
+        *[\'\"\\\$\`\;\|\&\<\>[:cntrl:]]*)
+            printf '%s\n' "Note: add ${prefix} to your PATH manually."
+            ;;
+        *)
+            profile="$HOME/.profile"
+            if [ -f "$profile" ] && grep -F "# credits-tui-path" "$profile" >/dev/null 2>&1; then
+                :
+            elif [ -s "$profile" ]; then
+                printf '\n# credits-tui-path\nexport PATH="%s:$PATH"\n' "$norm_prefix" >> "$profile"
+            else
+                printf '# credits-tui-path\nexport PATH="%s:$PATH"\n' "$norm_prefix" >> "$profile"
+            fi
+            ;;
+    esac
 fi
 
 printf '%s\n' "Installed xcr-tui-wallet and xcr-tui-node into ${prefix}."

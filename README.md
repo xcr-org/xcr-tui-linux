@@ -5,7 +5,7 @@ Linux package for the Credits text apps. One install puts two programs on the ma
 - `xcr-tui-wallet` — the wallet
 - `xcr-tui-node` — the node
 
-Each program is a thin binary. Behaviour lives in the shared `xcr-tui` crate, checked out next to this repo at `../xcr-tui`. A build needs the `xcr-core` checkout at `../xcr-core`, because `xcr-tui` depends on it. You build both programs from these checkouts.
+Each program is a thin binary. Behaviour lives in the shared `xcr-tui` crate, checked out next to this repo at `../xcr-tui`, which pins `xcr-org/xcr-immutable` and `xcr-org/xcr-core` in its `Cargo.toml` (or uses sibling `../xcr-immutable` and `../xcr-core` checkouts when patched locally). You build both programs from source.
 
 ## Install
 
@@ -39,8 +39,12 @@ Without `--start`, the script does not start the node.
 ## Commands
 
 ```sh
-xcr-tui-wallet
-xcr-tui-node
+xcr-tui-wallet            # interactive wallet menu (8+ character passphrase)
+xcr-tui-wallet address    # print public and private receive addresses
+xcr-tui-wallet balance    # print current balance
+xcr-tui-node              # interactive node menu
+xcr-tui-node start        # spawn the node detached in the background
+xcr-tui-node status       # print running pid or stopped
 ```
 
 Closing the node window leaves the node running. End it with:
@@ -58,7 +62,7 @@ The node pays its own wallet until you choose Pay this wallet in `xcr-tui-wallet
 | `crates/xcr-tui-wallet` | `xcr-tui-wallet` binary; calls `xcr_tui::wallet_main` |
 | `crates/xcr-tui-node` | `xcr-tui-node` binary; calls `xcr_tui::node_main` |
 | `../xcr-tui` | Shared text-app crate |
-| `../xcr-core` | Protocol checkout required by `xcr-tui` |
+| `../xcr-immutable`, `../xcr-core` | Rules and runtime protocol checkouts (pinned by `xcr-tui`) |
 
 ## Licence
 
